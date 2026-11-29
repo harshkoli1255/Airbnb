@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLust</title>
+    <link rel="stylesheet" href="/output.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.0/css/all.min.css" integrity="sha512-ApSLB1Pd3/bZN8fWB/RG9YhN/7bd9Hkf3AGaE2mPfebjrxagjuBtx2GcgdqIlJkUzwylBo61r9Xa9NmgBI0swA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <%- include("../includes/navbar.ejs") %>
+    <div class="w-full">
+        <%-include("../includes/flash.ejs")%>
+        <%- body %>
+    </div>
+
+    <script>
+        // Close alert when clicking the cross button
+        (function(){
+            const btn = document.querySelector('#alertBox button[aria-label="Close alert"]');
+            const alertBox = document.getElementById('alertBox');
+            if(!btn || !alertBox) return;
+            btn.addEventListener('click', function(){
+                // smooth fade out then remove
+                // alertBox.style.transition = 'opacity 200ms ease, height 200ms ease, margin 200ms ease';
+                alertBox.style.opacity = '0';
+                alertBox.style.height = '0';
+                alertBox.style.margin = '0';
+                setTimeout(()=> { alertBox.remove(); }, 220);
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+    <a href="/listings" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-slate-950">
+        <span aria-hidden="true">←</span> Back to listings
+    </a>
+
+    <article class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div class="h-64 bg-slate-100 sm:h-full">
+            <img class="h-full w-full object-cover" src="<%= listing.image %>" alt="<%= listing.title %>">
+        </div>
+        <div class="p-5 sm:p-6">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= listing.location %>, <%= listing.country %></p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900"><%= listing.title %></h1>
+            <p class="mt-3 text-sm leading-6 text-slate-600"><%= listing.description %></p>
+
+            <div class="mt-5 flex items-end justify-between border-y border-slate-100 py-3">
+                <p class="text-sm text-slate-500">Price per night</p>
+                <p class="text-xl font-bold text-slate-900">
+                    <%= listing.price == null ? "Price not set" : `₹ ${listing.price.toLocaleString("en-IN")}` %>
+                </p>
+            </div>
+
+            <% if (currUser && String(currUser._id) === String(listing.owner._id)) { %>
+                <div class="mt-5 flex flex-wrap gap-2">
+                    <a href="/listings/<%= listing._id %>/edit" class="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">Edit listing</a>
+                    <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+                        <button type="submit" class="rounded-lg bg-red-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Delete listing</button>
+                    </form>
+                </div>
+            <% } %>
+        </div>
+    </article>
+
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="reviews-heading">
+        <div class="flex items-center justify-between gap-4">
+            <div>
+                <h2 id="reviews-heading" class="text-lg font-bold text-slate-900">Reviews</h2>
+                <p class="mt-1 text-sm text-slate-500">Guest feedback for this stay.</p>
+            </div>
+            <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600"><%= listing.reviews.length %> review<%= listing.reviews.length === 1 ? "" : "s" %></span>
+        </div>
+
+        <%if(currUser) {%>
+        <form id="review-form" action="/listings/<%= listing._id %>/reviews" method="POST" class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const reviewForm = document.getElementById('review-form');
+                    const commentInput = document.getElementById('review-comment');
+                    const ratingInput = document.getElementById('review-rating');
+                    const ratingValue = document.getElementById('rating-value');
+                    const commentError = document.getElementById('comment-error');
+                    const ratingError = document.getElementById('rating-error');
+
+                    if (reviewForm && commentInput && ratingInput && ratingValue && commentError && ratingError) {
+                        const updateValue = () => {
+                            ratingValue.textContent = `${ratingInput.value} star${ratingInput.value === '1' ? '' : 's'}`;
+                        };
+
+                        const validateForm = () => {
+                            let isValid = true;
+
+                            if (!commentInput.value.trim()) {
+                                commentInput.classList.add('border-red-400', 'focus:border-red-500', 'focus:ring-red-200');
+                                commentInput.classList.remove('border-slate-300', 'focus:border-slate-500', 'focus:ring-slate-200');
+                                commentError.classList.remove('hidden');
+                                isValid = false;
+                            } else {
+                                commentInput.classList.remove('border-red-400', 'focus:border-red-500', 'focus:ring-red-200');
+                                commentInput.classList.add('border-slate-300', 'focus:border-slate-500', 'focus:ring-slate-200');
+                                commentError.classList.add('hidden');
+                            }
+
+                            if (!ratingInput.value) {
+                                ratingInput.classList.add('accent-red-600');
+                                ratingError.classList.remove('hidden');
+                                isValid = false;
+                            } else {
+                                ratingInput.classList.remove('accent-red-600');
+                                ratingError.classList.add('hidden');
+                            }
+
+                            return isValid;
+                        };
+
+                        updateValue();
+                        ratingInput.addEventListener('input', updateValue);
+                        commentInput.addEventListener('input', validateForm);
+                        ratingInput.addEventListener('input', validateForm);
+
+                        reviewForm.addEventListener('submit', (event) => {
+                            if (!validateForm()) {
+                                event.preventDefault();
+                            }
+                        });
+                    }
+                });
+            </script>
+            <div class="flex items-center gap-2">
+                <div class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-600" aria-hidden="true">★</div>
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-800">Leave a review</h3>
+                    <p class="text-sm text-slate-500">Share your experience and rate your stay.</p>
+                </div>
+            </div>
+
+            <div class="mt-4 space-y-4">
+                <div>
+                    <label for="review-comment" class="mb-1 block text-sm font-medium text-slate-700">Your review</label>
+                    <textarea id="review-comment" name="review[comment]" rows="4" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200" placeholder="Tell others what you liked or what could be improved."></textarea>
+                    <p id="comment-error" class="mt-2 hidden text-sm font-medium text-red-600">Please enter a review comment.</p>
+                </div>
+
+                <div>
+                    <label for="review-rating" class="mb-1 block text-sm font-medium text-slate-700">Rating</label>
+                    <div class="rounded-xl border border-slate-300 bg-white p-3 shadow-sm">
+                        <input id="review-rating" name="review[rating]" type="range" min="1" max="5" value="5" step="1" required class="h-2 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-slate-900" />
+                        <div class="mt-2 flex items-center justify-between text-xs font-semibold text-slate-500">
+                            <span>1</span>
+                            <span id="rating-value" class="rounded-full bg-slate-100 px-2.5 py-1 text-sm font-semibold text-slate-700">5 stars</span>
+                            <span>5</span>
+                        </div>
+                    </div>
+                    <p id="rating-error" class="mt-2 hidden text-sm font-medium text-red-600">Please select a rating between 1 and 5.</p>
+                </div>
+
+                <button type="submit" class="inline-flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">Submit review</button>
+            </div>
+        </form>
+        <%}%>
+
+        <% if (listing.reviews.length > 0) { %>
+            <div class="mt-5 space-y-3">
+                <% listing.reviews.forEach((review) => { %>
+                    <form method="POST" action="/listings/<%=listing._id%>/reviews/<%=review._id%>?_method=DELETE">
+                        <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800"><%=review.author.username%></p>
+                                    <p class="mt-2 text-sm leading-6 text-slate-600"><%= review.comment %></p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700"><%= review.rating %>/5</span>
+                                    <%if(currUser && String(currUser._id) === String(review.author._id)) {%>
+                                        <button type="submit" class="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50">
+                                            Delete
+                                        </button>
+                                    <%}%>
+                                </div>
+                            </div>
+                        </article>
+                    </form>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+                <div class="text-2xl" aria-hidden="true">★</div>
+                <p class="mt-2 text-sm font-semibold text-slate-700">No reviews yet</p>
+                <p class="mt-1 text-sm text-slate-500">Be the first guest to share your experience.</p>
+            </div>
+        <% } %>
+    </section>
+</main>

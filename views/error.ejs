@@ -1,0 +1,21 @@
+<% layout("/layouts/boilerplate") %>
+
+
+<div class="mt-4">
+    <div id="alertBox" class="w-full max-w-md mx-auto ">
+        <div role="alert" class="relative overflow-hidden rounded-xl border border-red-200/50 bg-red-600/95 p-4 text-sm text-white shadow-lg shadow-red-950/20">
+            <div class="pr-10">
+                <p class="font-medium"><%= err.message %></p>
+            </div>
+            <button
+                class="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-white transition hover:bg-white/10 active:bg-white/20"
+                type="button"
+                aria-label="Close alert"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="h-5 w-5" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div> 

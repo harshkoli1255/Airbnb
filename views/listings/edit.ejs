@@ -1,0 +1,46 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="mx-auto max-w-2xl px-4 py-8 sm:px-6">
+    <a href="/listings/<%= listing._id %>" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-slate-950">
+        <span aria-hidden="true">←</span> Back to listing
+    </a>
+    <section class="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <h1 class="text-2xl font-bold text-slate-900">Edit listing</h1>
+        <p class="mt-1 text-sm text-slate-600">Update the information guests see.</p>
+
+        <form action="/listings/<%= listing._id %>?_method=PUT" method="POST" class="mt-7 space-y-5" >
+            <div>
+                <label for="title" class="text-sm font-medium text-slate-700">Title</label>
+                <input id="title" type="text" name="listing[title]" value="<%= listing.title %>" required class="peer invalid:text-red-600 valid:border-green-500 invalid:border-y-red-800 mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+                <p class="hidden peer-invalid:block text-red-500 text-sm mt-1">Please Enter the Title</p>
+            </div>
+            <div>
+                <label for="description" class="text-sm font-medium text-slate-700">Description</label>
+                <textarea required id="description" name="listing[description]" rows="4" class="peer valid:border-green-500 invalid:border-red-800 invalid:text-red-600 mt-1.5 block w-full resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200"><%= listing.description %></textarea>
+                <p class="hidden peer-invalid:block text-red-500 text-sm mt-1">Please Enter the Description</p>
+            </div>
+            <div>
+                <label for="image" class="text-sm font-medium text-slate-700">Image URL</label>
+                <input id="image" type="url" name="listing[image]" value="<%= listing.image %>" class="mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="price" class="text-sm font-medium text-slate-700">Price per night (₹)</label>
+                    <input required id="price" type="number" min="0" name="listing[price]" value="<%= listing.price %>" class="peer invalid:text-red-600 valid:border-green-500 invalid:border-y-red-800 mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+                    <p class="hidden peer-invalid:block text-red-500 text-sm mt-1">Please Enter the Price</p>
+                </div>
+                <div>
+                    <label for="location" class="text-sm font-medium text-slate-700">Location</label>
+                    <input required id="location" type="text" name="listing[location]" value="<%= listing.location %>" class="peer invalid:text-red-600 valid:border-green-500 invalid:border-y-red-800 mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+                    <p class="hidden peer-invalid:block text-red-500 text-sm mt-1">Please Enter the Location</p>
+                </div>
+            </div>
+            <div>
+                <label for="country" class="text-sm font-medium text-slate-700">Country</label>
+                <input required id="country" type="text" name="listing[country]" value="<%= listing.country %>" class="peer invalid:text-red-600 valid:border-green-500 invalid:border-y-red-800 mt-1.5 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200">
+                <p class="hidden peer-invalid:block text-red-500 text-sm mt-1">Please Enter the Country</p>
+            </div>
+            <button type="submit" class="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700">Save changes</button>
+        </form>
+    </section>
+</main>
